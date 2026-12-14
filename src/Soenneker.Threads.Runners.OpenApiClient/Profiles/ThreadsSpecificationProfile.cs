@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
 using Soenneker.OpenApi.Converters.Meta.Abstract;
@@ -21,12 +21,14 @@ internal static class ThreadsSpecificationProfile
         {
             token.ThrowIfCancellationRequested();
             string name = Path.GetFileNameWithoutExtension(key);
-            JsonObject node = JsonNode.Parse(json)!.AsObject();
-            foreach (JsonObject api in node["apis"]!.AsArray().OfType<JsonObject>())
+            using JsonDocument document = JsonDocument.Parse(json);
+            foreach (JsonElement api in document.RootElement.GetProperty("apis").EnumerateArray())
             {
+                if (api.ValueKind != JsonValueKind.Object) continue;
                 expected++;
-                string operation = $"{name} {api["method"]!.GetValue<string>()} {api["endpoint"]?.GetValue<string>()}".TrimEnd();
-                responses[operation] = new JsonObject { ["$ref"] = "#/components/schemas/" + api["return"]!.GetValue<string>() };
+                string? endpoint = api.TryGetProperty("endpoint", out JsonElement value) ? value.GetString() : null;
+                string operation = $"{name} {api.GetProperty("method").GetString()} {endpoint}".TrimEnd();
+                responses[operation] = new JsonObject { ["$ref"] = "#/components/schemas/" + api.GetProperty("return").GetString() };
             }
         }
         foreach (var entry in options.ResponseSchemaOverrides) responses[entry.Key] = entry.Value;
@@ -36,8 +38,10 @@ internal static class ThreadsSpecificationProfile
             NormalizeForKiota = true, PruneUnusedSchemas = true,
             ThrowOnUnknownTypes = true, ResponseSchemaOverrides = responses
         });
-        int actual = result.Document["paths"]!.AsObject().SelectMany(path => path.Value!.AsObject())
-            .Sum(operation => operation.Value?["x-meta-operations"]?.AsArray().Count ?? 0);
+        int actual = 0;
+        foreach ((_, JsonNode? path) in result.Document["paths"]!.AsObject())
+            foreach ((_, JsonNode? operation) in path!.AsObject())
+                actual += operation?["x-meta-operations"]?.AsArray().Count ?? 0;
         if (actual != expected) throw new InvalidOperationException($"Threads coverage mismatch: expected {expected} operations, emitted {actual}.");
         result.Document["x-meta-source"] = new JsonObject
         {
