@@ -24,11 +24,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Extensions.LoggerConfiguration" Version="11.0.1528" />
+        <PackageReference Include="Soenneker.Extensions.LoggerConfiguration" Version="11.0.1529" />
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
-        <PackageReference Include="Soenneker.Kiota.Util" Version="11.0.243" />
-        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2872" />
-        <PackageReference Include="Soenneker.OpenApi.Fixer" Version="11.0.502" />
+        <PackageReference Include="Soenneker.Kiota.Util" Version="11.0.245" />
+        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2877" />
+        <PackageReference Include="Soenneker.OpenApi.Fixer" Version="11.0.504" />
     </ItemGroup>
     <ItemGroup>
         <Content Include="Specifications\*.json" CopyToOutputDirectory="PreserveNewest" />
@@ -36,6 +36,6 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\..\..\..\OpenApi\soenneker.openapi.converters.meta\src\Soenneker.OpenApi.Converters.Meta\Soenneker.OpenApi.Converters.Meta.csproj" Condition="Exists('..\..\..\..\OpenApi\soenneker.openapi.converters.meta\src\Soenneker.OpenApi.Converters.Meta\Soenneker.OpenApi.Converters.Meta.csproj')" />
-        <PackageReference Include="Soenneker.OpenApi.Converters.Meta" Version="11.0.24" Condition="!Exists('..\..\..\..\OpenApi\soenneker.openapi.converters.meta\src\Soenneker.OpenApi.Converters.Meta\Soenneker.OpenApi.Converters.Meta.csproj')" />
+        <PackageReference Include="Soenneker.OpenApi.Converters.Meta" Version="11.0.26" Condition="!Exists('..\..\..\..\OpenApi\soenneker.openapi.converters.meta\src\Soenneker.OpenApi.Converters.Meta\Soenneker.OpenApi.Converters.Meta.csproj')" />
     </ItemGroup>
 </Project>
