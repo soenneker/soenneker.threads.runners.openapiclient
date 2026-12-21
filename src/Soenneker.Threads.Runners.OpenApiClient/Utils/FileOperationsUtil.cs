@@ -69,8 +69,8 @@ public sealed class FileOperationsUtil(
             logger.LogInformation("Converted Meta specs: {Schemas} schemas, {Paths} paths, {Diagnostics} diagnostics",
                 result.Document["components"]!["schemas"]!.AsObject().Count, result.Document["paths"]!.AsObject().Count,
                 result.Diagnostics.Count);
-            await fileUtil.Write(Path.Combine(clientDirectory, "generation-diagnostics.json"),
-                JsonSerializer.Serialize(result.Diagnostics, AotJsonContext.Get<System.Collections.Generic.IReadOnlyList<string>>(new JsonSerializerOptions { WriteIndented = true })),
+            await fileUtil.WriteAtomically(Path.Combine(clientDirectory, "generation-diagnostics.json"),
+                (stream, token) => new ValueTask(JsonSerializer.SerializeAsync(stream, result.Diagnostics, AotJsonContext.Get<IReadOnlyList<string>>(), token)),
                 cancellationToken: cancellationToken);
 
             string fixedPath = Path.Combine(clientDirectory, "openapi.fixed.json");
@@ -88,10 +88,8 @@ public sealed class FileOperationsUtil(
                 throw new InvalidOperationException("The generated directory cannot be a link.");
             await directoryUtil.DeleteIfExists(destination, cancellationToken);
             await directoryUtil.CopyDirectory(generated, destination, cancellationToken: cancellationToken);
-            if (!await dotnet.Restore(project, cancellationToken: cancellationToken))
-                throw new InvalidOperationException("The generated client could not be restored.");
-            if (!await dotnet.Build(project, true, "Release", false, cancellationToken: cancellationToken))
-                throw new InvalidOperationException("The generated client did not build successfully.");
+            if (!await dotnet.Build(project, true, "Release", restore: true, cancellationToken: cancellationToken))
+                throw new InvalidOperationException("The generated client could not be restored or built.");
 
             if (configuration.GetValue<bool>("Threads:Push"))
             {

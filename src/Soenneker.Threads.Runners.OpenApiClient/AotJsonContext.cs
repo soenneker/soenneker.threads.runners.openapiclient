@@ -5,6 +5,7 @@ using System.Text.Json.Serialization.Metadata;
 
 namespace Soenneker.Threads.Runners.OpenApiClient;
 
+[JsonSourceGenerationOptions(WriteIndented = true)]
 [JsonSerializable(typeof(System.Collections.Generic.IReadOnlyList<string>))]
 internal partial class AotJsonContext : JsonSerializerContext
 {
