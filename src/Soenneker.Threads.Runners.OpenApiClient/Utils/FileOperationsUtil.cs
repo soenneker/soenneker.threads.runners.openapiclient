@@ -56,8 +56,8 @@ public sealed class FileOperationsUtil(
 
             string documentPath = Path.Combine(clientDirectory, "openapi.json");
             var specifications = new SortedDictionary<string, string>(StringComparer.Ordinal);
-            foreach (string path in Directory.EnumerateFiles(specsDirectory, "*.json").Order(StringComparer.Ordinal))
-                specifications.Add(Path.GetFileNameWithoutExtension(path), await File.ReadAllTextAsync(path, cancellationToken));
+            foreach (string path in (await directoryUtil.GetFilesByExtension(specsDirectory, ".json", cancellationToken: cancellationToken)).Order(StringComparer.Ordinal))
+                specifications.Add(Path.GetFileNameWithoutExtension(path), await fileUtil.Read(path, cancellationToken: cancellationToken));
             MetaOpenApiConversionResult result = ThreadsSpecificationProfile.Convert(converter, specifications,
                 new MetaOpenApiConverterOptions
                 {
